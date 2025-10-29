@@ -1,0 +1,19 @@
+version: 1.0.0
+vendor: A4U
+updated_at: 2025-10-29
+namespace: ga4
+
+metrics:
+  - id: sessions
+    name_ja: セッション数
+    formula:
+      human: GA4のsession_startベースのセッション数
+      sql: |
+        SELECT COUNTIF(event_name='session_start') AS sessions
+    allowed_interpretations:
+      - トラフィック規模の基本指標
+    misinterpretations:
+      - 滞在品質を直接表すわけではない
+
+policies:
+  unknown_metric_behavior: "deny"
