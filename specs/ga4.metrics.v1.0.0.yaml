@@ -17,3 +17,15 @@ metrics:
 
 policies:
   unknown_metric_behavior: "deny"
+
+- id: engaged_sessions
+    name_ja: エンゲージドセッション
+    formula:
+      human: 滞在10秒以上 or 2ページ以上閲覧 or コンバージョン発生のセッション
+      sql: |
+        SELECT COUNTIF(event_name='session_start' AND engaged_session=1) AS engaged_sessions
+    allowed_interpretations:
+      - 質の高い訪問数を示す
+    misinterpretations:
+      - 回遊率そのものではない
+
