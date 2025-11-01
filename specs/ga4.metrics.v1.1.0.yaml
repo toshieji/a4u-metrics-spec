@@ -1,0 +1,79 @@
+# ============================================
+# File: ga4.metrics.v1.1.0.yaml
+# Version: 1.1.0
+# Vendor: A4U
+# Updated_at: 2025-10-29
+# Namespace: ga4
+#
+# Change Log:
+# - [2025-10-29] Ver.1.1.0 ユーザー指標 total_users を追加
+# - [2025-10-29] 各metricに type 属性を統一追加（integer / ratio）
+# - [2025-10-29] user_pseudo_id を「ユニークユーザー」として定義
+# ============================================
+
+version: 1.1.0
+vendor: A4U
+updated_at: 2025-10-29
+namespace: ga4
+
+definitions:
+  user_pseudo_id:
+    name_ja: ユニークユーザー
+    type: string
+    description: >
+      GA4がCookie（クライアントID）やアプリインスタンスに基づいて
+      自動的に付与するユーザー識別子。匿名かつブラウザやデバイスごとに異なる値を持ちます。
+      このため「ログインユーザー（user_id）」とは異なり、個人を特定するものではありません。
+    notes:
+      - user_pseudo_id はブラウザやデバイスごとに付与されるID。
+      - Cookie（クライアントID）に基づいて識別されたユニークなユーザーを表します。
+      - 同一人物が複数デバイスやブラウザからアクセスした場合、それぞれ1ユーザーとしてカウントされます。
+      - user_id はログインしたユーザーIDであり、異なる値になります。
+
+metrics:
+  - id: sessions
+    name_ja: セッション数
+    type: integer
+    formula:
+      human: GA4のsession_startイベントベースのセッション数
+      sql: |
+        SELECT COUNTIF(event_name = 'session_start') AS sessions
+    allowed_interpretations:
+      - トラフィック規模の基本指標
+    misinterpretations:
+      - 滞在品質を直接表すわけではない
+
+  - id: engaged_sessions
+    name_ja: エンゲージドセッション
+    type: integer
+    formula:
+      human: 滞在10秒以上、2ページ以上、またはコンバージョン発生のいずれかを満たすセッション
+      sql: |
+        SELECT COUNTIF(event_name = 'session_start' AND engaged_session = 1) AS engaged_sessions
+    allowed_interpretations:
+      - 訪問の質を示す基本的な行動指標
+    misinterpretations:
+      - 回遊率そのものの指標ではない
+
+  - id: total_users
+    name_ja: 合計ユーザー数
+    type: integer
+    formula:
+      human: 指定期間内に少なくとも1回イベントを発生させたユニークユーザー数（user_pseudo_idのユニークカウント）
+      sql: |
+        SELECT COUNT(DISTINCT user_pseudo_id) AS total_users
+    allowed_interpretations:
+      - 指定期間中にサイトまたはアプリを訪れたユニークユーザー（匿名IDベース）の総数
+      - セッションとは異なり、1人のユーザーが複数回訪問しても1カウント
+    misinterpretations:
+      - 1日の延べアクセス数とは異なる
+      - アクセス元のデバイスやブラウザの総数を表す指標ではない
+      - Cookie（クライアントID）に基づいて識別されたユーザーの数
+      - ログインユーザー（user_id）ベースのカウントとは異なる
+      - 同一人物が複数デバイスやブラウザを使う場合、それぞれが別ユーザーとして計上される
+
+policies:
+  unknown_metric_behavior: "deny"
+  rounding:
+    default_decimals: 0
+
